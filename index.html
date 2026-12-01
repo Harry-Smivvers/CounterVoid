@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <title>COUNTERVOID</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#05060B" />
+  <meta name="description" content="COUNTERVOID – 2.5D-Weltraum-Shooter" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="COUNTERVOID" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
+</head>
+<body>
+  <noscript style="color:#2bf5ff;font-family:sans-serif;padding:20px;display:block">COUNTERVOID braucht JavaScript und WebGL.</noscript>
+  <div id="splash" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05060b;color:#2bf5ff;font:800 22px/1 system-ui,sans-serif;letter-spacing:.4em;z-index:100;text-shadow:0 0 18px rgba(43,245,255,.7);transition:opacity .5s">COUNTERVOID</div>
+  <canvas id="game"></canvas>
+
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <div class="score-label">SCORE</div>
+      <div id="score" class="score">0</div>
+      <div id="mult" class="mult">x1</div>
+      <div class="chain"><div id="chainfill"></div></div>
+    </div>
+    <div class="hud-center">
+      <div id="wave" class="wave">WAVE 1</div>
+      <div id="pips" class="pips"></div>
+      <div id="bossbar" class="bossbar hidden"><div id="bossfill"></div><span>VOID TITAN</span></div>
+    </div>
+    <div class="hud-right">
+      <div id="lives" class="lives"></div>
+      <div id="weapon" class="weapon">PWR 1</div>
+      <div id="od" class="od"><div id="odfill"></div></div>
+      <div id="bombs" class="bombs"></div>
+    </div>
+  </div>
+
+  <div id="vignette"></div>
+  <div id="banner" class="banner hidden"></div>
+
+  <div id="menu" class="screen">
+    <div class="menu-top" id="menuTop"></div>
+    <div class="menu-ver">COUNTERVOID v1.0 · 100% PROCEDURAL · THREE.JS</div>
+    <div class="menu-bottom">
+      <div class="diff" id="diff">◀ NORMAL ▶</div>
+      <div class="start blink" id="startText">PRESS SPACE TO START</div>
+      <div class="hi">HIGHSCORE <span id="menuHi">0</span></div>
+      <div class="controls" id="controlsHint">MOVE: WASD / ARROWS · FIRE: SPACE · BOMB: B · PAUSE: P/ESC · MUTE: M</div>
+    </div>
+  </div>
+
+  <div id="pause" class="screen panel-screen hidden">
+    <div class="panel">
+      <h2>PAUSED</h2>
+      <div class="go-stats" id="pauseInfo"></div>
+      <button id="btnResume">RESUME</button>
+      <button id="btnMute">SOUND: ON</button>
+      <button id="btnShake">SCREENSHAKE: ON</button>
+      <button id="btnAuto">AUTOFIRE (TOUCH): ON</button>
+      <button id="btnQuality">GRAPHICS: AUTO</button>
+      <button id="btnQuit">QUIT TO MENU</button>
+    </div>
+  </div>
+
+  <div id="gameover" class="screen panel-screen hidden">
+    <div class="panel">
+      <div class="go-logo">COUNTERVOID</div>
+      <h2>SIGNAL LOST</h2>
+      <div class="go-score">SCORE <span id="goScore">0</span></div>
+      <div class="go-hi" id="goHi">HIGHSCORE 0</div>
+      <div class="go-stats" id="goStats"></div>
+      <div class="go-name hidden" id="goName"></div>
+      <div class="go-table" id="goTable"></div>
+      <button id="btnRestart">RESTART</button>
+      <button id="btnContinue" class="hidden">CONTINUE</button>
+      <button id="btnMenu">MENU</button>
+    </div>
+  </div>
+
+  <div id="touch" class="hidden">
+    <div id="stickBase"><div id="stickKnob"></div></div>
+    <div id="btnFire" class="tbtn">FIRE</div>
+    <div id="btnBomb" class="tbtn small">BOMB</div>
+    <div id="btnPause" class="tbtn tiny">II</div>
+    <div id="hintMove" class="thint hidden">DRAG TO MOVE</div>
+    <div id="hintFire" class="thint hidden">HOLD TO FIRE</div>
+  </div>
+
+  <div id="rotate" class="rotate">
+    <div class="rot-icon">⟳</div>
+    <div>BITTE GERÄT QUER HALTEN</div>
+    <div class="rot-sub">ROTATE TO LANDSCAPE</div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
