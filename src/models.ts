@@ -73,7 +73,8 @@ export const SHIELD_MAT = new THREE.ShaderMaterial({
     void main(){ vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position,1.0); vV = normalize(-mv.xyz); vP = position; gl_Position = projectionMatrix * mv; }`,
   fragmentShader: `uniform float uTime; uniform vec3 uColor; varying vec3 vN; varying vec3 vV; varying vec3 vP;
     void main(){
-      float f = pow(1.0 - abs(dot(vN, vV)), 2.2);
+      // clamp: dot() can exceed 1.0 by rounding; pow() of a negative base is NaN on ANGLE/D3D (Edge, Chrome on Windows) and bloom smears it into black blocks
+      float f = pow(clamp(1.0 - abs(dot(normalize(vN), normalize(vV))), 0.0, 1.0), 2.2);
       float breathe = 0.85 + 0.15 * sin(uTime * 3.0);
       float band = smoothstep(0.92, 1.0, sin(vP.y * 3.0 - uTime * 1.5) * 0.5 + 0.5) * 0.25;
       gl_FragColor = vec4(uColor * (f * 0.75 * breathe + band * f + 0.015), 1.0);
