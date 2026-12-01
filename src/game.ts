@@ -105,7 +105,7 @@ export class Game {
   glow: Particles; debris: Particles; sparks: Particles; smoke: Particles;
   waves: Shockwaves; stars: Starfield; nebula = buildNebula(matchMedia('(pointer: coarse)').matches); planet = buildPlanet(); farDebris!: FarDebris;
   logo = buildLogo();
-  boss: (ReturnType<typeof buildBoss> & { x: number; y: number; hp: number; maxHp: number; t: number; phase: number; fireA: number; fireB: number; flash: number; entering: boolean; dying: number; spiral: number; coreX: number; kind: number; name: string; beamState: number; beamT: number; beamA: number; beamDir: number; beamCd: number }) | null = null;
+  boss: (ReturnType<typeof buildBoss> & { x: number; y: number; hp: number; maxHp: number; t: number; phase: number; fireA: number; fireB: number; flash: number; entering: boolean; mt: number; ex: number; dying: number; spiral: number; coreX: number; kind: number; name: string; beamState: number; beamT: number; beamA: number; beamDir: number; beamCd: number }) | null = null;
   bossBeam!: { tele: THREE.Mesh; core: THREE.Mesh; teleMat: THREE.MeshBasicMaterial; coreMat: THREE.MeshBasicMaterial };
   bossModel = buildBoss();
   carrierModel = buildCarrier();
@@ -837,7 +837,7 @@ export class Game {
     const hp = 520 * (1 + this.loop * 0.5) * (which ? 1.1 : 1);
     this.ui.bossName(b.name);
     this.boss = Object.assign(b, {
-      x: this.bounds.minX - 8, y: 0, hp, maxHp: hp, t: 0, phase: 0, fireA: 1, fireB: 2, flash: 0, entering: true, dying: 0, spiral: 0, beamState: 0, beamT: 0, beamA: 0, beamDir: 1, beamCd: 2,
+      x: this.bounds.minX - 8, y: 0, hp, maxHp: hp, t: 0, phase: 0, fireA: 1, fireB: 2, flash: 0, entering: true, mt: 0, ex: 0, dying: 0, spiral: 0, beamState: 0, beamT: 0, beamA: 0, beamDir: 1, beamCd: 2,
     });
     b.root.visible = true;
     const sc = SECTORS[Math.floor((this.wave - 1) / 6) % SECTORS.length];
@@ -1699,10 +1699,17 @@ export class Game {
     }
     if (b.entering) {
       b.x = damp(b.x, targetX, 1.7, dt);
-      if (Math.abs(b.x - targetX) < 0.3) b.entering = false;
+      if (Math.abs(b.x - targetX) < 0.3) {
+        b.entering = false;
+        b.mt = 0; // patrol clock starts here, so the sway begins at y = 0 where the entry left it
+        b.ex = b.x - targetX; // leftover entry offset, faded out below instead of snapped
+      }
     } else {
-      b.y = Math.sin(b.t * 0.45) * (B.maxY - 4.5);
-      b.x = targetX + Math.sin(b.t * 0.31) * 1.5;
+      // b.t keeps running through the entry; using it here made the boss jump when the intro ended
+      b.mt += dt;
+      const ease = Math.min(1, b.mt / 1.5); // ease the sway in so it doesn't start at full vertical speed
+      b.y = Math.sin(b.mt * 0.45) * (B.maxY - 4.5) * ease * ease * (3 - 2 * ease);
+      b.x = targetX + Math.sin(b.mt * 0.31) * 1.5 + b.ex * Math.exp(-b.mt * 3);
     }
     b.root.position.set(b.x, b.y, 0);
     b.root.rotation.x = Math.cos(b.t * 0.45) * 0.25;
